@@ -1,0 +1,95 @@
+# syntax=docker/dockerfile:1.9
+
+FROM python:3.14-slim AS builder
+
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install --no-install-recommends -y \
+        libpq-dev \
+        build-essential \
+        sudo \
+        ca-certificates \
+        gettext \
+        postgresql-client \
+        curl \
+        git \
+        fd-find \
+    && rm -rf /var/lib/apt/lists/*
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+ARG USERNAME=user
+ARG USER_UID=1000
+ARG USER_GID=1000
+
+ENV USER_HOME=/home/${USERNAME}
+
+ENV APP_HOME=${USER_HOME}/backend \
+    XDG_CACHE_HOME=${USER_HOME}/.cache \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_MANAGED_PYTHON=0
+
+ENV PATH="${APP_HOME}/.venv/bin:${USER_HOME}/.local/bin:${PATH}"
+
+RUN groupadd --gid "${USER_GID}" "${USERNAME}" \
+    && useradd --uid "${USER_UID}" --gid "${USER_GID}" -m "${USERNAME}" \
+    && echo "${USERNAME} ALL=(root) NOPASSWD:ALL" >"/etc/sudoers.d/${USERNAME}" \
+    && chmod 0440 "/etc/sudoers.d/${USERNAME}"
+
+RUN mkdir -p "${APP_HOME}" \
+    && chown -R "${USERNAME}:${USER_GID}" "${USER_HOME}"
+
+WORKDIR ${APP_HOME}
+USER ${USERNAME}
+
+RUN --mount=type=cache,target=${XDG_CACHE_HOME},uid=${USER_UID},gid=${USER_GID},id=xdg-user-cache \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    uv sync --locked --no-install-project
+
+FROM python:3.14-slim
+
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install --no-install-recommends -y \
+        libpq5 \
+        ca-certificates \
+        gettext \
+        postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+ARG USERNAME=user
+ARG USER_UID=1000
+ARG USER_GID=1000
+
+ENV USER_HOME=/home/${USERNAME}
+
+ENV APP_HOME=${USER_HOME}/backend \
+    XDG_CACHE_HOME=${USER_HOME}/.cache \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+ENV PATH="${APP_HOME}/.venv/bin:${USER_HOME}/.local/bin:${PATH}"
+
+RUN groupadd --gid "${USER_GID}" "${USERNAME}" \
+    && useradd --uid "${USER_UID}" --gid "${USER_GID}" -m "${USERNAME}"
+
+RUN mkdir -p "${APP_HOME}" \
+    && chown -R "${USERNAME}:${USER_GID}" "${USER_HOME}"
+
+WORKDIR ${APP_HOME}
+
+COPY --from=builder "${APP_HOME}/.venv" "${APP_HOME}/.venv"
+
+COPY . .
+
+RUN chmod +x docker/entrypoint.sh
+
+USER ${USERNAME}
+
+ENTRYPOINT ["docker/entrypoint.sh"]

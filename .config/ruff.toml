@@ -1,0 +1,88 @@
+cache-dir = '../.cache/ruff'
+indent-width = 4
+line-length = 120
+target-version = 'py314'
+
+[format]
+preview = true
+quote-style = 'single'
+
+[lint]
+ignore = [
+    'ANN002',
+    'ANN003',
+    'ARG001',
+    'ARG002',
+    'COM812',
+    'CPY',
+    'D',
+    'EXE',
+    'PLC0415',
+    'PLR091',
+    'PLR1702',
+    'PLR6301',
+    'RUF012',
+    'TD002',
+    'TD003',
+    'FBT001',
+    'C901',
+]
+select = ['ALL']
+
+flake8-annotations.allow-star-arg-any = true
+flake8-annotations.suppress-dummy-args = true
+flake8-boolean-trap.extend-allowed-calls = ['django.db.models.Value']
+flake8-errmsg.max-string-length = 20
+flake8-gettext.extend-function-names = ['ugettetxt']
+flake8-gettext.function-names = ['_', 'gettext', 'ngettext', 'ugettetxt']
+flake8-implicit-str-concat.allow-multiline = false
+flake8-import-conventions.banned-from = ['datetime']
+flake8-import-conventions.extend-aliases.datetime = 'dt'
+flake8-quotes.inline-quotes = 'single'
+flake8-self.extend-ignore-names = ['_base_manager', '_default_manager', '_meta']
+flake8-tidy-imports.banned-api.logging.msg = 'Use structlog instead.'
+
+preview = true
+pyflakes.extend-generics = ['django.db.models.ForeignKey']
+
+[lint.flake8-type-checking]
+exempt-modules = ['typing', 'typing_extensions']
+quote-annotations = true
+runtime-evaluated-base-classes = []
+
+[lint.per-file-ignores]
+"../**/migrations/*" = ['E501', 'RUF012']
+"../**/tests/**" = ['ANN', 'ARG001', 'D', 'PLR2004', 'S101', 'S106']
+"../config/settings/*" = ['F403', 'F405']
+
+[lint.isort]
+combine-as-imports = true
+section-order = [
+    'future',
+    'standard-library',
+    'django',
+    'first-party',
+    'third-party',
+    'local-folder',
+    'test',
+    'dev'
+]
+sections.dev = [
+    'django-debug-toolbar',
+    'debugpy',
+    'django-types',
+    'djangorestframework-types'
+]
+sections.django = [
+    'django',
+    'django_filter',
+    'rest_framework',
+    'rest_framework_simplejwt',
+    'django_structlog',
+    'structlog',
+    'unfold',
+    'health_check',
+    'django_cleanup',
+]
+sections.test = ['pytest', 'factory', 'pytest_factoryboy']
+split-on-trailing-comma = false

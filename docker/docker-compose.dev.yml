@@ -1,0 +1,47 @@
+name: dev-realworld-drf
+services:
+    api:
+        build:
+            context: ..
+            dockerfile: docker/Dockerfile.dev
+        container_name: dev-realworld-drf-api-container
+        ports:
+          - 8000:8000
+        volumes:
+          - ../:/home/user/backend
+          - api_venv_data:/home/user/backend/.venv
+          - api_static_data:/home/user/backend/static
+          - api_media_data:/home/user/backend/media
+          - api_cache:/home/user/backend/.cache
+        environment:
+          - DJANGO_DB_ENGINE=django.db.backends.postgresql
+          - DJANGO_DB_NAME=realworld_db
+          - DJANGO_DB_USER=realworld
+          - DJANGO_DB_PASSWORD=password
+          - DJANGO_DB_HOST=db
+          - DJANGO_DB_PORT=5432
+        command: ["sleep", "infinity"]
+        depends_on:
+            db:
+                condition: service_healthy
+    db:
+        image: postgres:18-alpine
+        container_name: dev-realworld-drf-db-container
+        environment:
+          - POSTGRES_DB=realworld_db
+          - POSTGRES_USER=realworld
+          - POSTGRES_PASSWORD=password
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U realworld -d realworld_db"]
+            interval: 3s
+            timeout: 3s
+            retries: 20
+            start_period: 10s
+        volumes:
+          - postgres_data:/var/lib/postgresql
+volumes:
+    postgres_data:
+    api_venv_data:
+    api_static_data:
+    api_media_data:
+    api_cache:

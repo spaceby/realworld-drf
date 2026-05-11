@@ -1,0 +1,70 @@
+[project]
+name = 'realworld-drf'
+version = '0.0.1'
+description = 'Realworld server on drf'
+readme = 'README.md'
+requires-python = '>=3.14'
+classifiers = [
+    'Programming Language :: Python :: 3 :: Only',
+    'Programming Language :: Python :: 3.14',
+]
+dependencies = [
+    'django-filter',
+    'django-health-check',
+    'django-structlog',
+    'django-unfold',
+    'django[argon2]',
+    'djangorestframework',
+    'djangorestframework-simplejwt',
+    'drf-nested-routers',
+    'gunicorn',
+    'httpx',
+    'pillow',
+    'psycopg[c,pool]',
+    'structlog',
+    'whitenoise',
+]
+
+[dependency-groups]
+dev = [
+    'debugpy',
+    'django-cors-headers',
+    'django-debug-toolbar',
+    'django-extensions',
+    'django-migration-linter',
+    'django-types',
+    'django-upgrade',
+    'djangorestframework-types',
+    'djlint',
+    'ipdb',
+    'ipython',
+    'rich',
+    'sqlfluff',
+    'types-django-filter',
+    'typos',
+]
+test = [
+    'factory-boy',
+    'faker',
+    'pytest',
+    'pytest-cov',
+    'pytest-django',
+    'pytest-factoryboy',
+    'pytest-mock',
+    'pytest-sugar',
+    'pytest-xdist',
+    'time-machine',
+]
+
+[tool.pytest]
+addopts = ['-q', '-ra']
+cache_dir = '.cache/pytest'
+minversion = '9.0'
+python_files = ['test_*.py']
+python_functions = ['test_*']
+testpaths = ['apps/articles/tests', 'apps/users/tests']
+DJANGO_SETTINGS_MODULE = 'config.settings.test'
+
+[tool.ruff]
+extend = '.config/ruff.toml'
+include = ['**/*.py', '.config/ruff.toml', 'pyproject.toml']

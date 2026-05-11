@@ -1,0 +1,36 @@
+[global]
+line-length = 120
+
+exclude = [
+    'CHANGELOG.md',
+    'LICENSE.md',
+]
+
+respect-gitignore = true
+cache-dir = '.cache/rumdl'
+
+disable = ['MD013']
+
+[MD003]
+style = 'atx'
+
+[MD004]
+style = 'dash'
+
+[MD007]
+indent = 4
+
+[MD009]
+strict = true
+
+[MD026]
+punctuation = '.,;:!。，；：！'
+
+[MD046]
+style = 'fenced'
+
+[MD049]
+style = 'underscore'
+
+[MD050]
+style = 'asterisk'

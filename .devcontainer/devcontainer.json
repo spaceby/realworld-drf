@@ -1,0 +1,126 @@
+{
+    "name": "dev-realworld-drf",
+    "dockerComposeFile": "../docker/docker-compose.dev.yml",
+    "service": "api",
+    "workspaceFolder": "/home/user/backend",
+    "shutdownAction": "stopCompose",
+    "remoteUser": "user",
+    "updateRemoteUserUID": true,
+    "features": {
+        "ghcr.io/devcontainers/features/git:1": {},
+        "ghcr.io/devcontainers/features/common-utils:2": {}
+    },
+    "onCreateCommand": "echo 'eval \"$(/usr/local/bin/mise activate zsh)\"' >> \"${ZDOTDIR-$HOME}/.zshrc\"",
+    "postCreateCommand": "mise x -- prek install --allow-missing-config",
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "terminal.integrated.defaultProfile.linux": "zsh",
+                "workbench.tree.indent": 20,
+                "explorer.compactFolders": false,
+                "workbench.tree.renderIndentGuides": "always",
+                "editor.tabSize": 4,
+                "editor.insertSpaces": true,
+                "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+                "python.terminal.activateEnvInSelectedTerminal": false,
+                "python.terminal.activateEnvironment": false,
+                "python.testing.pytestArgs": [
+                    "apps",
+                    "--color=yes"
+                ],
+                "python.testing.unittestEnabled": false,
+                "python.testing.pytestEnabled": true,
+                "python.analysis.typeCheckingMode": "basic",
+                "python.analysis.autoImportCompletions": true,
+                "python.analysis.completeFunctionParens": true,
+                "python.analysis.indexing": true,
+                "python.analysis.packageIndexConfirmation": "none",
+                "python.analysis.userFileIndexingLimit": -1,
+                "python.analysis.ignore": [
+                    "**/site-packages/**"
+                ],
+                "python.analysis.analysisExcludedPaths": [
+                    "**/site-packages"
+                ],
+                "python.analysis.diagnosticSeverityOverrides": {
+                    "reportGeneralTypeIssues": "information"
+                },
+                "python.analysis.inlayHints.variableTypes": true,
+                "python.analysis.inlayHints.functionReturnTypes": true,
+                "python.analysis.inlayHints.callArgumentNames": "partial",
+                "python.analysis.inlayHints.genericTypes": true,
+                "python.analysis.extraPaths": [
+                    "${workspaceFolder}/.venv/lib/"
+                ],
+                "python.locatorPythonPaths": [
+                    "${workspaceFolder}/.venv/bin/python"
+                ],
+                "[python]": {
+                    "editor.formatOnSave": true,
+                    "editor.defaultFormatter": "charliermarsh.ruff",
+                    "editor.codeActionsOnSave": {
+                        "source.fixAll.ruff": "explicit",
+                        "source.organizeImports.ruff": "explicit"
+                    }
+                },
+                "django.snippets.exclude": [
+                    "cms",
+                    "wagtail"
+                ],
+                "django.i18n": false,
+                "actionButtons": {
+                    "commands": [
+                        {
+                            "name": "$(run) Run django",
+                            "color": "green",
+                            "command": "mise run server",
+                            "singleInstance": true,
+                            "focus": false
+                        },
+                        {
+                            "name": "$(code) FMT",
+                            "color": "green",
+                            "command": "mise run fmt && exit",
+                            "singleInstance": true,
+                            "focus": false
+                        },
+                        {
+                            "name": "$(code) LINT",
+                            "color": "green",
+                            "command": "mise run lint && exit",
+                            "singleInstance": true,
+                            "focus": false
+                        },
+                        {
+                            "name": "$(code) CHECk",
+                            "color": "green",
+                            "command": "mise run check && exit",
+                            "singleInstance": true,
+                            "focus": false
+                        }
+                    ]
+                },
+                "files.exclude": {
+                    "**/__pycache__": true
+                }
+            },
+            "extensions": [
+                "ms-python.python",
+                "ms-python.debugpy",
+                "ms-python.vscode-pylance",
+                "batisteo.vscode-django",
+                "tamasfe.even-better-toml",
+                "charliermarsh.ruff",
+                "redhat.vscode-yaml",
+                "mhutchie.git-graph",
+                "seunlanlege.action-buttons",
+                "mk12.better-git-line-blame",
+                "EchoAPI.echoapi-for-vscode",
+                "ms-azuretools.vscode-docker",
+                "docker.docker",
+                "hverlin.mise-vscode",
+                "42Crunch.vscode-openapi"
+            ]
+        }
+    }
+}

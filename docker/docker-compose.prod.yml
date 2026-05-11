@@ -1,0 +1,59 @@
+name: prod-realworld-drf
+services:
+    api:
+        build:
+            context: ..
+            dockerfile: docker/Dockerfile.prod
+        container_name: prod-realworld-drf-api-container
+        expose:
+          - "8000"
+        environment:
+          - DJANGO_DB_ENGINE=django.db.backends.postgresql
+          - DJANGO_DB_NAME=realworld_db
+          - DJANGO_DB_USER=realworld
+          - DJANGO_DB_PASSWORD=password
+          - DJANGO_DB_HOST=db
+          - DJANGO_DB_PORT=5432
+          - DJANGO_SETTINGS_MODULE=config.settings.prod
+        env_file:
+          - ../.env.prod
+        depends_on:
+            db:
+                condition: service_healthy
+        labels:
+          - "traefik.enable=true"
+          - "traefik.http.routers.api.rule=Host(`localhost`)"
+          - "traefik.http.routers.api.entrypoints=web"
+          - "traefik.http.services.api.loadbalancer.server.port=8000"
+    db:
+        image: postgres:18-alpine
+        container_name: prod-realworld-drf-db-container
+        environment:
+          - POSTGRES_DB=realworld_db
+          - POSTGRES_USER=realworld
+          - POSTGRES_PASSWORD=password
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U realworld -d realworld_db"]
+            interval: 3s
+            timeout: 3s
+            retries: 20
+            start_period: 10s
+        volumes:
+          - prod_postgres_data:/var/lib/postgresql
+    traefik:
+        image: traefik:v3.7
+        container_name: prod-realworld-drf-traefik-container
+        depends_on:
+          - api
+        command:
+          - "--api.insecure=true"
+          - "--providers.docker=true"
+          - "--providers.docker.exposedbydefault=false"
+          - "--entrypoints.web.address=:80"
+        ports:
+          - "80:80"
+          - "8080:8080"
+        volumes:
+          - "/var/run/docker.sock:/var/run/docker.sock"
+volumes:
+    prod_postgres_data:

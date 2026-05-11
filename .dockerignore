@@ -1,0 +1,43 @@
+# Git
+.git
+.gitignore
+
+# Environments
+.venv
+venv
+ENV
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.coverage
+htmlcov
+
+# Metadata
+*.egg-info
+
+# Django specific
+db.sqlite3
+media/
+static/
+
+# Configuration & Secrets
+.env
+.env.local
+
+# IDE & Logs
+.vscode
+.idea
+*.log
+.ruff_cache
+.mypy_cache
+.pytest_cache
+.cache
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore

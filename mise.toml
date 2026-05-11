@@ -1,0 +1,88 @@
+[tools]
+python = '3.14.4'
+prek = '0.3.10'
+uv = '0.11.7'
+hurl = 'latest'
+ruff = 'latest'
+tombi = 'latest'
+yq = 'latest'
+"aqua:reteps/dockerfmt" = 'latest'
+rumdl = 'latest'
+hadolint = 'latest'
+
+[settings]
+lockfile = true
+python.uv_venv_auto = 'source'
+
+[env]
+DJANGO_SETTINGS_MODULE = 'config.settings.dev'
+UV_PYTHON_DOWNLOADS = 'never'
+_.python.venv = { create = false, path = '.venv' }
+
+[tasks.install]
+description = 'Create venv'
+run = ['uv venv --seed', 'uv sync --frozen --no-install-project --all-groups']
+
+[tasks.setup]
+description = 'Initial'
+run = [
+    'uv sync --all-groups',
+    'uv run manage.py collectstatic --clear --no-input',
+    'uv run manage.py migrate',
+    'uv run manage.py createsuperuser --no-input',
+]
+
+[tasks.setup.env]
+DJANGO_SUPERUSER_EMAIL = 'admin@example.com'
+DJANGO_SUPERUSER_PASSWORD = 'admin'
+DJANGO_SUPERUSER_USERNAME = 'admin'
+
+[tasks.server]
+description = 'Start server'
+run = 'uv run manage.py runserver 0.0.0.0:8000 --noreload'
+
+[tasks.fmt]
+description = 'Formatting'
+run = [
+    'uv sync --all-groups',
+    'ruff check --fix --unsafe-fixes --preview',
+    'ruff format --preview',
+    'tombi fmt . --offline',
+    'fdfind -H -e yml -e yaml -0 | xargs -0 -I {} yq -i --indent 4 -c {}',
+    'fdfind -H -e json -0 | xargs -0 -I {} yq -i --indent 4 -c {}',
+    'fdfind -H Dockerfile -0 | xargs -0 -I {} dockerfmt -w {}',
+    'rumdl check --fix --config .config/rumdl.toml',
+    'rumdl fmt --config .config/rumdl.toml',
+    'prek run --all-files',
+]
+
+[tasks.lint]
+description = 'Linting'
+run = [
+    'ruff check --preview',
+    'tombi check . --offline',
+    'rumdl check --config .config/rumdl.toml',
+    'fdfind -H Dockerfile -0 | xargs -0 -I {} hadolint --ignore DL3008 --ignore SC2016 {}',
+    'typos',
+    'django-upgrade --target-version 6.0 **/*.py',
+]
+
+[tasks.check]
+description = 'Hard check'
+run = [
+    'uv audit',
+    'uv run manage.py check --database default',
+    'uv run manage.py makemigrations --check',
+]
+
+[tasks.upgrade]
+run = [
+    'mise upgrade',
+    'uv sync --all-groups --upgrade',
+]
+
+[tasks.test]
+run = ['pytest -n auto']
+
+[tasks.hurl_test]
+run = ['bash specifications/run-api-tests-hurl.sh']

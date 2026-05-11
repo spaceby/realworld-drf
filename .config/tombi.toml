@@ -1,0 +1,8 @@
+[files]
+include = ['**/*.toml']
+exclude = ['.venv/**/*.toml']
+
+[format]
+[format.rules]
+indent-width = 4
+string-quote-style = 'single'
