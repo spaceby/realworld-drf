@@ -30,6 +30,10 @@ Otherwise, it's a regular drf with configuration in the `config` folder and code
 
 `Docker` and `just` are required.
 
+Run `git clone https://github.com/spaceby/realworld-drf.git`
+
+Create .env.prod and specify the required environment variables
+
 Start server:
 > just up
 
@@ -43,11 +47,11 @@ See the rest of the commands in `justfile`
 ## Available APIs
 
 > `localhost/admin/` : unfold admin panel
-
+>
 > `localhost/api/..` : api
-
+>
 > `localhost/health/`
-
-> `localhost/api/redoc/` : redock
-
+>
+> `localhost/api/redoc/` : api documentation
+>
 > `localhost:8080/` : traefik

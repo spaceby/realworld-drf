@@ -41,7 +41,8 @@ db.sqlite3
 logs/
 
 # Configuration & Secrets
-# .env
+.env
+.env.prod
 
 # Metadata
 *.egg-info

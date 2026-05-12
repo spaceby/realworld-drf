@@ -5,6 +5,14 @@ services:
             context: ..
             dockerfile: docker/Dockerfile.prod
         container_name: prod-realworld-drf-api-container
+        restart: unless-stopped
+        deploy:
+            resources:
+                limits:
+                    cpus: '0.75'
+                    memory: 384M
+                reservations:
+                    memory: 192M
         expose:
           - "8000"
         environment:
@@ -20,6 +28,12 @@ services:
         depends_on:
             db:
                 condition: service_healthy
+        healthcheck:
+            test: ["CMD", "curl", "-f", "http://localhost:8000/health/?format=json"]
+            interval: 20s
+            timeout: 5s
+            retries: 3
+            start_period: 30s
         labels:
           - "traefik.enable=true"
           - "traefik.http.routers.api.rule=Host(`localhost`)"
@@ -28,6 +42,14 @@ services:
     db:
         image: postgres:18-alpine
         container_name: prod-realworld-drf-db-container
+        restart: unless-stopped
+        deploy:
+            resources:
+                limits:
+                    cpus: '1.0'
+                    memory: 512M
+                reservations:
+                    memory: 256M
         environment:
           - POSTGRES_DB=realworld_db
           - POSTGRES_USER=realworld
@@ -43,6 +65,14 @@ services:
     traefik:
         image: traefik:v3.7
         container_name: prod-realworld-drf-traefik-container
+        restart: unless-stopped
+        deploy:
+            resources:
+                limits:
+                    cpus: '0.25'
+                    memory: 128M
+                reservations:
+                    memory: 64M
         depends_on:
           - api
         command:

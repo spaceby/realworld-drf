@@ -1,0 +1,17 @@
+name: Run Tests
+on:
+    push:
+        branches: ["main"]
+    pull_request:
+        branches: ["main"]
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        steps:
+          - name: Check out code
+            uses: actions/checkout@v6
+          - name: Run tests
+            run: docker compose -f docker/docker-compose.test.yml up --abort-on-container-exit --exit-code-from api --build
+          - name: Cleanup
+            if: always()
+            run: docker compose -f docker/docker-compose.test.yml down
