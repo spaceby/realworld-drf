@@ -10,10 +10,12 @@ if TYPE_CHECKING:
 
     from apps.articles.models import Article, Comment
 
-timezone_choices = ((tz, tz) for tz in sorted(zoneinfo.available_timezones()))
+timezone_choices = [(tz, tz) for tz in sorted(zoneinfo.available_timezones())]
 
 
 class CustomerManager(UserManager['AppUser']):
+    """Returns only blog users, excluding admin-only accounts."""
+
     def get_queryset(self) -> models.QuerySet[AppUser]:
         return super().get_queryset().filter(is_customer=True)
 

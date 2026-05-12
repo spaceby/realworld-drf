@@ -64,7 +64,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data: dict[str, Any]) -> AppUser:
         password = validated_data.pop('password')
-        user = AppUser(**self.validated_data, is_customer=True)
+        user = AppUser(**validated_data, is_customer=True)
         user.set_password(password)
         user.save()
         return user

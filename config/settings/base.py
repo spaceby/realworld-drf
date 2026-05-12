@@ -157,8 +157,8 @@ REST_FRAMEWORK = {
 
 # https://django-rest-framework-simplejwt.readthedocs.io/en/stable/settings.html
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': dt.timedelta(days=7),
-    'REFRESH_TOKEN_LIFETIME': dt.timedelta(days=7),
+    'ACCESS_TOKEN_LIFETIME': dt.timedelta(days=1),
+    'REFRESH_TOKEN_LIFETIME': dt.timedelta(days=1),
     'ROTATE_REFRESH_TOKENS': True,
     'UPDATE_LAST_LOGIN': True,
     'AUTH_HEADER_TYPES': ('Token',),

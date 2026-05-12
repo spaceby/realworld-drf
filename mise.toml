@@ -6,7 +6,6 @@ hurl = 'latest'
 ruff = 'latest'
 tombi = 'latest'
 yq = 'latest'
-"aqua:reteps/dockerfmt" = 'latest'
 rumdl = 'latest'
 hadolint = 'latest'
 
@@ -50,7 +49,6 @@ run = [
     'tombi fmt . --offline',
     'fdfind -H -e yml -e yaml -0 | xargs -0 -I {} yq -i --indent 4 -c {}',
     'fdfind -H -e json -0 | xargs -0 -I {} yq -i --indent 4 -c {}',
-    'fdfind -H Dockerfile -0 | xargs -0 -I {} dockerfmt -w {}',
     'rumdl check --fix --config .config/rumdl.toml',
     'rumdl fmt --config .config/rumdl.toml',
     'prek run --all-files',
