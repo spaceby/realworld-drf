@@ -38,6 +38,7 @@ dev = [
     'djlint',
     'ipdb',
     'ipython',
+    'pyrefly',
     'rich',
     'sqlfluff',
     'types-django-filter',
@@ -55,6 +56,11 @@ test = [
     'pytest-xdist',
     'time-machine',
 ]
+
+[tool.pyrefly]
+project-includes = ['**/*.py*']
+project-excludes = ['**/__pycache__', '**/*venv/**', '**/migrations/*.py']
+preset = 'strict'
 
 [tool.pytest]
 addopts = ['-q', '-ra']

@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 from django.contrib.auth import authenticate
 from rest_framework import mixins, status, views, viewsets
@@ -81,6 +81,7 @@ class ProfileViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     lookup_field = 'username'
     root_field_name = 'profile'
 
+    @override
     def get_serializer_context(self) -> dict[str, Any]:
         user: AppUser | None = self.request.user if self.request.user.is_authenticated else None  # type: ignore  # noqa: PGH003
         return {

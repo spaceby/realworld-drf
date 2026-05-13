@@ -1,4 +1,4 @@
-from typing import Any, cast
+from typing import Any, cast, override
 
 from django.utils.text import slugify
 from rest_framework import serializers
@@ -10,7 +10,8 @@ from .models import Article, Comment, Tag
 
 
 class CreatableSlugRelatedField(serializers.SlugRelatedField):
-    def to_internal_value(self, data: str) -> Any:  # noqa: ANN401
+    @override
+    def to_internal_value(self, data: str) -> Any:
         qs = self.get_queryset()
         if qs is None:
             self.fail('invalid')
@@ -29,7 +30,7 @@ class ArticleDetailSerializer(NullCharFieldsMixin, serializers.ModelSerializer):
     favoritesCount = serializers.SerializerMethodField()  # noqa: N815
     author = ProfileDetailSerializer(read_only=True)
 
-    class Meta:
+    class Meta:  # type: ignore[bad-override]
         model = Article
         fields: tuple[str, ...] = (
             'slug',
@@ -56,25 +57,26 @@ class ArticleDetailSerializer(NullCharFieldsMixin, serializers.ModelSerializer):
         if self.context['user'] is None:
             return False
         if hasattr(article, 'is_favorited'):
-            return article.is_favorited  # pyright: ignore[reportAttributeAccessIssue]
+            return article.is_favorited
         return cast('bool', self.context['user'].favorites.filter(id=article.id).exists())
 
     def get_favoritesCount(self, article: Article) -> int:  # noqa: N802
         if hasattr(article, 'favorites_count'):
-            return article.favorites_count  # pyright: ignore[reportAttributeAccessIssue]
+            return article.favorites_count
         return article.favorites.count()
 
 
 class ArticleSerializer(serializers.ModelSerializer):
     article = ArticleDetailSerializer(source='*')
 
-    class Meta:
+    class Meta:  # type: ignore[bad-override]
         model = Article
         fields = ('article',)
 
     def _slugify(self, string: str, suffix: str) -> str:
         return slugify(f'{string} {suffix}')
 
+    @override
     def create(self, validated_data: dict[str, Any]) -> Article:
         validated_data['author'] = self.context['user']
         validated_data['slug'] = self._slugify(validated_data['title'], 'none')
@@ -83,6 +85,7 @@ class ArticleSerializer(serializers.ModelSerializer):
         article.save()
         return article
 
+    @override
     def update(self, instance: Article, validated_data: dict[str, Any]) -> Article:
         validated_data['author'] = self.context['user']
         if 'title' in validated_data:
@@ -98,7 +101,7 @@ class ArticleListDetailSerializer(ArticleDetailSerializer):
 class CommentDetailSerializer(NullCharFieldsMixin, serializers.ModelSerializer):
     author = ProfileDetailSerializer(read_only=True)
 
-    class Meta:
+    class Meta:  # type: ignore[bad-override]
         model = Comment
         fields: tuple[str, ...] = ('id', 'createdAt', 'updatedAt', 'body', 'author')
         extra_kwargs: dict[str, Any] = {
@@ -112,15 +115,17 @@ class CommentDetailSerializer(NullCharFieldsMixin, serializers.ModelSerializer):
 class CommentSerializer(serializers.ModelSerializer):
     comment = CommentDetailSerializer(source='*')
 
-    class Meta:
+    class Meta:  # type: ignore[bad-override]
         model = Comment
         fields = ('comment',)
 
+    @override
     def create(self, validated_data: dict[str, Any]) -> Comment:
         validated_data['author'] = self.context['user']
         validated_data['article'] = self.context['article']
         return cast('Comment', super().create(validated_data))
 
+    @override
     def update(self, instance: Comment, validated_data: dict[str, Any]) -> Comment:
         validated_data['author'] = self.context['user']
         validated_data['article'] = self.context['article']

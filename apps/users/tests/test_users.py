@@ -5,6 +5,7 @@ from rest_framework import status
 import pytest
 
 if TYPE_CHECKING:
+    from rest_framework.response import Response
     from rest_framework.test import APIClient
 
     from apps.users.tests.factories import AppUserFactory
@@ -19,16 +20,16 @@ def test_register_usesr(api_client: APIClient) -> None:
             'password': 'jakejake',
         }
     }
-    resp = api_client.post('/api/users', data=payload, format='json')
+    resp: Response = api_client.post('/api/users', data=payload, format='json')  # pyrefly: ignore [bad-assignment]
     assert resp.status_code == status.HTTP_201_CREATED
 
-    resp = api_client.post('/api/users', data=payload, format='json')
+    resp = api_client.post('/api/users', data=payload, format='json')  # pyrefly: ignore [bad-assignment]
     assert resp.status_code == status.HTTP_409_CONFLICT
 
-    resp = api_client.post('/api/users', data={}, format='json')
+    resp = api_client.post('/api/users', data={}, format='json')  # pyrefly: ignore [bad-assignment]
     assert resp.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
 
-    resp = api_client.post('/api/users', data={'user': {}}, format='json')
+    resp = api_client.post('/api/users', data={'user': {}}, format='json')  # pyrefly: ignore [bad-assignment]
     assert resp.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
 
 
@@ -59,7 +60,7 @@ def test_login_usesr(
 ) -> None:
     app_user_factory(email='jake@jake.jake', password='jakejake')
 
-    resp = api_client.post('/api/users/login', data=payload, format='json')
+    resp: Response = api_client.post('/api/users/login', data=payload, format='json')  # pyrefly: ignore [bad-assignment]
     assert resp.status_code == expected_status
 
 
@@ -79,5 +80,5 @@ def test_get_user(
     if is_authenticated:
         api_client.force_authenticate(user=app_user)
 
-    resp = api_client.get('/api/user', format='json')
+    resp: Response = api_client.get('/api/user', format='json')  # pyrefly: ignore [bad-assignment]
     assert resp.status_code == expected_status

@@ -1,11 +1,12 @@
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, Self, override
 
 from django.db import models
 
-from apps.users.models import AppUser, AppUserManager
+from apps.users.models import AppUser
 
 if TYPE_CHECKING:
     from django.db.models import Manager
+    from django.db.models.fields.related_descriptors import RelatedManager
 
 
 class Tag(models.Model):
@@ -13,6 +14,7 @@ class Tag(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    @override
     def __str__(self) -> str:
         return f'Tags {self.name} ({self.id or "-"})'
 
@@ -38,6 +40,7 @@ class ArticleQuerySet(models.QuerySet['Article']):
 
 
 class ArticleManager(models.Manager['Article']):
+    @override
     def get_queryset(self) -> ArticleQuerySet:
         return ArticleQuerySet(model=self.model, using=self._db)
 
@@ -58,18 +61,21 @@ class Article(models.Model):
 
     objects = ArticleManager()
 
+    @override
     def __str__(self) -> str:
         return f'{self.title} ({self.id or "-"})'
 
     if TYPE_CHECKING:
         id: int
         author_id: int
+        is_favorited: bool
+        favorites_count: int
 
         @property
-        def favorites(self) -> AppUserManager: ...
+        def favorites(self) -> RelatedManager[AppUser]: ...
 
         @property
-        def comments(self) -> AppUserManager: ...
+        def comments(self) -> RelatedManager[Comment]: ...
 
 
 class Comment(models.Model):
@@ -83,6 +89,7 @@ class Comment(models.Model):
         related_name='comments',
     )
 
+    @override
     def __str__(self) -> str:
         return f'{self.body} ({self.id or "-"})'
 

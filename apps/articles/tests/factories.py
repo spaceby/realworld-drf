@@ -13,11 +13,11 @@ class TagFactory(factory.django.DjangoModelFactory[Tag]):
 
 @register
 class ArticleFactory(factory.django.DjangoModelFactory[Article]):
-    slug = factory.faker.Faker(provider='slug')
-    title = factory.faker.Faker(provider='name')
-    description = factory.faker.Faker('text')
-    body = factory.faker.Faker('text')
-    author = factory.declarations.SubFactory(AppUserFactory)
+    slug = factory.Faker(provider='slug')
+    title = factory.Faker(provider='name')
+    description = factory.Faker('text')
+    body = factory.Faker('text')
+    author = factory.SubFactory(AppUserFactory)
 
     class Meta:
         model = Article

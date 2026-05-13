@@ -1,4 +1,4 @@
-from typing import Any, cast
+from typing import Any, cast, override
 
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
@@ -46,9 +46,10 @@ class UserDetailSerializer(NullCharFieldsMixin, serializers.ModelSerializer):
                 if field_name in self.fields:
                     self.fields[field_name].validators = []
 
+    @override
     def bind(self, field_name: str, parent: serializers.BaseSerializer) -> None:
         super().bind(field_name, parent)
-        self.instance = self.parent.instance
+        self.instance = self.parent.instance  # pyrefly: ignore [missing-attribute]
 
     def get_token(self, user: AppUser) -> str:
         token = RefreshToken.for_user(user)
@@ -62,6 +63,7 @@ class UserSerializer(serializers.ModelSerializer):
         model = AppUser
         fields = ('user',)
 
+    @override
     def create(self, validated_data: dict[str, Any]) -> AppUser:
         password = validated_data.pop('password')
         user = AppUser(**validated_data, is_customer=True)
@@ -96,7 +98,7 @@ class ProfileDetailSerializer(NullCharFieldsMixin, serializers.ModelSerializer):
         if self.context['user'] is None:
             return False
         if hasattr(profile, 'is_follower'):
-            return profile.is_follower  # pyright: ignore[reportAttributeAccessIssue]
+            return profile.is_follower
         return cast('bool', self.context['user'].subscriptions.filter(id=profile.id).exists())
 
 

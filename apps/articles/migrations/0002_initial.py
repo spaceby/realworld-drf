@@ -18,7 +18,7 @@ class Migration(migrations.Migration):
             model_name='article',
             name='author',
             field=models.ForeignKey(
-                on_delete=django.db.models.deletion.CASCADE,  # pyright: ignore[reportArgumentType]
+                on_delete=django.db.models.deletion.CASCADE,
                 related_name='articles',
                 to=settings.AUTH_USER_MODEL,
             ),
@@ -27,7 +27,7 @@ class Migration(migrations.Migration):
             model_name='comment',
             name='article',
             field=models.ForeignKey(
-                on_delete=django.db.models.deletion.CASCADE,  # pyright: ignore[reportArgumentType]
+                on_delete=django.db.models.deletion.CASCADE,
                 related_name='comments',
                 to='articles.article',
             ),
@@ -36,7 +36,7 @@ class Migration(migrations.Migration):
             model_name='comment',
             name='author',
             field=models.ForeignKey(
-                on_delete=django.db.models.deletion.CASCADE,  # pyright: ignore[reportArgumentType]
+                on_delete=django.db.models.deletion.CASCADE,
                 related_name='comments',
                 to=settings.AUTH_USER_MODEL,
             ),

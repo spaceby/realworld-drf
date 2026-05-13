@@ -18,7 +18,7 @@ class TimezoneMiddleware:
 
     def __call__(self, request: HttpRequest) -> HttpResponse | Awaitable[HttpResponse]:
         if request.user.is_authenticated:
-            tzname = request.user.timezone  # pyright: ignore[reportAttributeAccessIssue]
+            tzname = request.user.timezone  # pyrefly: ignore [missing-attribute]
             if tzname:
                 timezone.activate(zoneinfo.ZoneInfo(tzname))
             else:

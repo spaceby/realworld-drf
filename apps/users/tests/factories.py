@@ -6,10 +6,10 @@ from pytest_factoryboy import register
 
 @register
 class AppUserFactory(factory.django.DjangoModelFactory[AppUser]):
-    username = factory.faker.Faker('user_name')
-    first_name = factory.faker.Faker('first_name')
-    last_name = factory.faker.Faker('last_name')
-    email = factory.faker.Faker('email')
+    username = factory.Faker('user_name')
+    first_name = factory.Faker('first_name')
+    last_name = factory.Faker('last_name')
+    email = factory.Faker('email')
 
     is_active = True
     is_staff = False
@@ -20,9 +20,10 @@ class AppUserFactory(factory.django.DjangoModelFactory[AppUser]):
         django_get_or_create = ('email',)
         skip_postgeneration_save = True
 
-    @factory.helpers.post_generation  # type: ignore[untyped-decorator]
-    def password(self: AppUser, create: bool, extracted: str | None) -> None:
+    @factory.post_generation
+    @staticmethod
+    def password(obj: AppUser, create: bool, extracted: str | None) -> None:
         if not create:
             return
-        self.set_password(extracted or 'password')
-        self.save()
+        obj.set_password(extracted or 'password')
+        obj.save()

@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, override
 
 from django.db import models
 from django.http import Http404
@@ -26,10 +26,11 @@ if TYPE_CHECKING:
 
 
 class ArticleOwnerOrReadOnly(permissions.BasePermission):
-    def has_object_permission(self, request: Request, view: views.APIView, obj: Article) -> bool:
+    @override
+    def has_object_permission(self, request: Request, view: views.APIView, obj: Article) -> bool:  # pyrefly: ignore [bad-override]
         if request.method in permissions.SAFE_METHODS:
             return True
-        return request.user.id == obj.author_id  # pyright: ignore[reportAttributeAccessIssue]
+        return request.user.id == obj.author_id
 
 
 class ArticleViewSet(viewsets.ModelViewSet):
@@ -42,29 +43,31 @@ class ArticleViewSet(viewsets.ModelViewSet):
     filterset_class = ArticleFilter
     root_field_name = 'article'
 
+    @override
     def get_queryset(self) -> models.QuerySet[Article]:
-        user: AppUser | None = self.request.user if self.request.user.is_authenticated else None  # pyright: ignore[reportAssignmentType]
+        user: AppUser | None = self.request.user if self.request.user.is_authenticated else None  # pyrefly: ignore [bad-assignment]
         return (
             cast('ArticleQuerySet', super().get_queryset())
             .add_favorites_count()
             .add_is_favorited(user)
-            .prefetch_related(
-                models.Prefetch('author', queryset=AppUser.objects.all().add_is_follower(user))  # pyright: ignore[reportAttributeAccessIssue]
-            )
+            .prefetch_related(models.Prefetch('author', queryset=AppUser.objects.all().add_is_follower(user)))
         )
 
+    @override
     def get_serializer_context(self) -> dict[str, Any]:
-        user: AppUser | None = self.request.user if self.request.user.is_authenticated else None  # pyright: ignore[reportAssignmentType]
+        user: AppUser | None = self.request.user if self.request.user.is_authenticated else None  # pyrefly: ignore [bad-assignment]
         return {
             'user': user,
             **super().get_serializer_context(),
         }
 
+    @override
     def get_serializer_class(self) -> type[serializers.BaseSerializer]:
         if self.action == 'list':
             return self.list_serializer_class
         return super().get_serializer_class()
 
+    @override
     def update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         kwargs['partial'] = True
         return super().update(request, *args, **kwargs)
@@ -73,13 +76,13 @@ class ArticleViewSet(viewsets.ModelViewSet):
     def favorite(self, request: Request, slug: str) -> Response:
         article: Article = self.get_object()
         if request.method == 'POST':
-            request.user.favorites.add(article)  # pyright: ignore[reportAttributeAccessIssue]
+            request.user.favorites.add(article)
         if request.method == 'DELETE':
-            request.user.favorites.remove(article)  # pyright: ignore[reportAttributeAccessIssue]
+            request.user.favorites.remove(article)
         if hasattr(article, 'is_favorited'):
-            del article.is_favorited  # pyright: ignore[reportAttributeAccessIssue]
+            del article.is_favorited
         if hasattr(article, 'favorites_count'):
-            del article.favorites_count  # pyright: ignore[reportAttributeAccessIssue]
+            del article.favorites_count
         return Response(self.get_serializer(article, context=self.get_serializer_context()).data)
 
 
@@ -90,16 +93,18 @@ class ArticleFeedViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     pagination_class = ArticlesLimitOffsetPagination
     filterset_class = ArticleFilter
 
+    @override
     def get_queryset(self) -> models.QuerySet[Article]:
         return (
             cast('ArticleQuerySet', super().get_queryset())
             .filter(models.Q(favorites=self.request.user) | models.Q(author__followers=self.request.user))
             .add_favorites_count()
-            .add_is_favorited(self.request.user)  # pyright: ignore[reportArgumentType]
+            .add_is_favorited(self.request.user)  # pyrefly: ignore [bad-argument-type]
         )
 
+    @override
     def get_serializer_context(self) -> dict[str, Any]:
-        user: AppUser | None = self.request.user if self.request.user.is_authenticated else None  # pyright: ignore[reportAssignmentType]
+        user: AppUser | None = self.request.user if self.request.user.is_authenticated else None  # pyrefly: ignore [bad-assignment]
         return {
             'user': user,
             **super().get_serializer_context(),
@@ -107,10 +112,11 @@ class ArticleFeedViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
 
 class CommentOwnerOrReadOnly(permissions.BasePermission):
-    def has_object_permission(self, request: Request, view: views.APIView, obj: Comment) -> bool:
+    @override
+    def has_object_permission(self, request: Request, view: views.APIView, obj: Comment) -> bool:  # pyrefly: ignore [bad-override]
         if request.method in permissions.SAFE_METHODS:
             return True
-        return request.user.id == obj.author_id  # pyright: ignore[reportAttributeAccessIssue]
+        return request.user.id == obj.author_id
 
 
 class CommentViewSet(viewsets.ModelViewSet):
@@ -121,6 +127,7 @@ class CommentViewSet(viewsets.ModelViewSet):
     pagination_class = CommentsLimitOffsetPagination
     root_field_name = 'comment'
 
+    @override
     def get_serializer_class(self) -> type[serializers.BaseSerializer]:
         if self.action == 'list':
             return self.list_serializer_class
@@ -133,14 +140,16 @@ class CommentViewSet(viewsets.ModelViewSet):
             self.root_field_name = 'article'
             raise
 
+    @override
     def get_serializer_context(self) -> dict[str, Any]:
-        user: AppUser | None = self.request.user if self.request.user.is_authenticated else None  # pyright: ignore[reportAssignmentType]
+        user: AppUser | None = self.request.user if self.request.user.is_authenticated else None  # pyrefly: ignore [bad-assignment]
         return {
             'user': user,
             'article': self.get_article(),
             **super().get_serializer_context(),
         }
 
+    @override
     def get_queryset(self) -> models.QuerySet[Comment]:
         return super().get_queryset().filter(article=self.get_article())
 

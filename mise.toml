@@ -58,6 +58,7 @@ run = [
 description = 'Linting'
 run = [
     'ruff check --preview',
+    'pyrefly check',
     'tombi check . --offline',
     'rumdl check --config .config/rumdl.toml',
     'fdfind -H Dockerfile -0 | xargs -0 -I {} hadolint --ignore DL3008 --ignore SC2016 {}',

@@ -119,7 +119,8 @@
                 "ms-azuretools.vscode-docker",
                 "docker.docker",
                 "hverlin.mise-vscode",
-                "42Crunch.vscode-openapi"
+                "42Crunch.vscode-openapi",
+                "meta.pyrefly"
             ]
         }
     }
