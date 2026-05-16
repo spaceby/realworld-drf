@@ -83,6 +83,7 @@ sections.django = [
     'unfold',
     'health_check',
     'django_cleanup',
+    'redis',
 ]
 sections.test = ['pytest', 'factory', 'pytest_factoryboy']
 split-on-trailing-comma = false

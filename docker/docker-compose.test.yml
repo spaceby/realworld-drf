@@ -12,9 +12,12 @@ services:
           - DJANGO_DB_PASSWORD=password
           - DJANGO_DB_HOST=db
           - DJANGO_DB_PORT=5432
-        command: ["uv", "run", "pytest", "-vv"]
+          - DJANGO_REDIS_URL=redis://redis:6379
+        command: ["uv", "run", "pytest", "-n", "auto", "-vv"]
         depends_on:
             db:
+                condition: service_healthy
+            redis:
                 condition: service_healthy
     db:
         image: postgres:18-alpine
@@ -23,9 +26,24 @@ services:
           - POSTGRES_DB=realworld_db
           - POSTGRES_USER=realworld
           - POSTGRES_PASSWORD=password
+        command: >
+            postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c wal_level=minimal -c max_wal_senders=0 -c archive_mode=off -c autovacuum=off -c shared_buffers=512MB -c work_mem=64MB
+
         healthcheck:
             test: ["CMD-SHELL", "pg_isready -U realworld -d realworld_db"]
             interval: 3s
             timeout: 3s
             retries: 20
             start_period: 10s
+    redis:
+        image: redis:8.6-alpine
+        container_name: test-realworld-drf-redis-container
+        command: >
+            redis-server --save "" --maxmemory 256mb --maxmemory-policy volatile-lru
+
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 3
+            start_period: 5s

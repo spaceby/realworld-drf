@@ -1,8 +1,11 @@
+import os
+
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import TemplateView
 from health_check.views import HealthCheckView
+from redis.asyncio import Redis
 
 api_urlpatterns = [
     path('', include('apps.users.urls', namespace='users')),
@@ -18,6 +21,10 @@ urlpatterns = [
             checks=[  # optional, default is all but 3rd party checks
                 'health_check.Cache',
                 'health_check.Database',
+                (
+                    'health_check.contrib.redis.Redis',
+                    {'client_factory': lambda: Redis.from_url(os.environ['DJANGO_REDIS_URL'])},
+                ),
             ],
         ),
     ),

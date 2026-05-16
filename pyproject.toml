@@ -21,6 +21,7 @@ dependencies = [
     'httpx',
     'pillow',
     'psycopg[c,pool]',
+    'redis',
     'structlog',
     'whitenoise',
 ]

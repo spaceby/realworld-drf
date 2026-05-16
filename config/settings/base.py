@@ -114,8 +114,26 @@ MEDIA_URL = 'media/'
 # https://docs.djangoproject.com/en/6.0/ref/settings/#caches
 CACHES = {
     'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'unique-snowflake',
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': os.environ['DJANGO_REDIS_URL'] + '/1',
+        'TIMEOUT': 300,
+        'KEY_PREFIX': 'realworld',
+        'OPTIONS': {
+            'max_connections': 100,
+            'retry_on_timeout': True,
+            'socket_timeout': 5.0,
+            'socket_connect_timeout': 5.0,
+        },
+    },
+    'sessions': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': os.environ['DJANGO_REDIS_URL'] + '/2',
+        'TIMEOUT': 60 * 60 * 24 * 30,
+        'KEY_PREFIX': 'realworld_session',
+        'OPTIONS': {
+            'max_connections': 100,
+            'retry_on_timeout': True,
+        },
     },
 }
 
@@ -123,7 +141,7 @@ CACHES = {
 SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
 
 # https://docs.djangoproject.com/en/6.0/ref/settings/#session-cache-alias
-SESSION_CACHE_ALIAS = 'default'
+SESSION_CACHE_ALIAS = 'sessions'
 
 # https://docs.djangoproject.com/en/6.0/ref/settings/#password-hashers
 PASSWORD_HASHERS = [

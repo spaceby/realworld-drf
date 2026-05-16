@@ -20,9 +20,12 @@ services:
           - DJANGO_DB_PASSWORD=password
           - DJANGO_DB_HOST=db
           - DJANGO_DB_PORT=5432
+          - DJANGO_REDIS_URL=redis://redis:6379
         command: ["sleep", "infinity"]
         depends_on:
             db:
+                condition: service_healthy
+            redis:
                 condition: service_healthy
     db:
         image: postgres:18-alpine
@@ -39,6 +42,18 @@ services:
             start_period: 10s
         volumes:
           - postgres_data:/var/lib/postgresql
+    redis:
+        image: redis:8.6-alpine
+        container_name: dev-realworld-drf-redis-container
+        command: >
+            redis-server  --save "" --maxmemory 256mb --maxmemory-policy volatile-lru
+
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 3
+            start_period: 5s
 volumes:
     postgres_data:
     api_venv_data:
